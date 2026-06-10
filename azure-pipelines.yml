@@ -16,3 +16,9 @@ steps:
     javaHomeOption: 'JDKVersion'
     jdkVersionOption: '17'
     mavenVersionOption: 'Default'
+
+- task: PublishBuildArtifacts@1
+  displayName: Publish Artifact
+  inputs:
+    PathtoPublish: 'target'
+    ArtifactName: 'spring-petclinic'
