@@ -1,21 +1,33 @@
 trigger:
-- main
+- 3310
+
+variables:
+- group: SONAR-CONFIG
 
 pool:
   vmImage: ubuntu-latest
 
 steps:
 
+- task: SonarCloudPrepare@3
+  inputs:
+    SonarCloud: 'sonarcloud-connection'
+    organization: '$(SONAR_ORG)'
+    scannerMode: 'other'
+
 - task: Maven@4
-  displayName: Build Spring PetClinic
+  displayName: Build and Analyze
   inputs:
     mavenPomFile: 'pom.xml'
-    goals: 'clean package'
+    goals: 'clean verify sonar:sonar'
     publishJUnitResults: true
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
     javaHomeOption: 'JDKVersion'
     jdkVersionOption: '17'
-    mavenVersionOption: 'Default'
+
+- task: SonarCloudPublish@3
+  inputs:
+    pollingTimeoutSec: '300'
 
 - task: PublishBuildArtifacts@1
   displayName: Publish Artifact
