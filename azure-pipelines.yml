@@ -14,12 +14,15 @@ steps:
     SonarCloud: 'sonarcloud-connection'
     organization: '$(SONAR_ORG)'
     scannerMode: 'other'
+    extraProperties: |
+      sonar.projectKey=$(SONAR_PROJECT)
+      sonar.organization=$(SONAR_ORG)
 
 - task: Maven@4
   displayName: Build and Analyze
   inputs:
     mavenPomFile: 'pom.xml'
-    goals: 'clean verify'
+    goals: 'clean verify sonar:sonar'
     publishJUnitResults: true
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
     javaHomeOption: 'JDKVersion'
