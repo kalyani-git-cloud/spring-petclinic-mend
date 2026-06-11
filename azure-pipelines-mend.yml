@@ -7,7 +7,7 @@ pool:
 steps:
 
 - task: Maven@4
-  displayName: Build Application
+  displayName: Maven Build
   inputs:
     mavenPomFile: 'pom.xml'
     goals: 'clean verify'
@@ -18,12 +18,3 @@ steps:
 
 - task: WhiteSource@21
   displayName: Mend Bolt Scan
-  inputs:
-    cwd: '$(System.DefaultWorkingDirectory)'
-    projectName: 'spring-petclinic-mend'
-
-- task: PublishBuildArtifacts@1
-  displayName: Publish Artifact
-  inputs:
-    PathtoPublish: 'target'
-    ArtifactName: 'spring-petclinic-mend'
