@@ -7,7 +7,7 @@ pool:
 steps:
 
 - task: Maven@4
-  displayName: Maven Build
+  displayName: Build Application
   inputs:
     mavenPomFile: 'pom.xml'
     goals: 'clean verify'
@@ -15,6 +15,12 @@ steps:
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
     javaHomeOption: 'JDKVersion'
     jdkVersionOption: '17'
+
+- task: WhiteSource@21
+  displayName: Mend Bolt Scan
+  inputs:
+    cwd: '$(System.DefaultWorkingDirectory)'
+    projectName: 'spring-petclinic-mend'
 
 - task: PublishBuildArtifacts@1
   displayName: Publish Artifact
