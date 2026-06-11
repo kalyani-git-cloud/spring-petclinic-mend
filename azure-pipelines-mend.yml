@@ -1,0 +1,23 @@
+trigger:
+- 3310
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+
+- task: Maven@4
+  displayName: Maven Build
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'clean verify'
+    publishJUnitResults: true
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '17'
+
+- task: PublishBuildArtifacts@1
+  displayName: Publish Artifact
+  inputs:
+    PathtoPublish: 'target'
+    ArtifactName: 'spring-petclinic-mend'
