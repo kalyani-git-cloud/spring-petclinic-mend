@@ -6,6 +6,7 @@ pool:
 
 steps:
 
+# Maven Build
 - task: Maven@4
   displayName: Maven Build
   inputs:
@@ -16,5 +17,33 @@ steps:
     javaHomeOption: 'JDKVersion'
     jdkVersionOption: '17'
 
+# Mend Scan
 - task: WhiteSource@21
   displayName: Mend Bolt Scan
+
+# Create Report File
+- script: |
+    echo "==================================" > mend-report.txt
+    echo "MEND SCAN REPORT" >> mend-report.txt
+    echo "==================================" >> mend-report.txt
+    echo "Build Number: $(Build.BuildNumber)" >> mend-report.txt
+    echo "Repository: $(Build.Repository.Name)" >> mend-report.txt
+    echo "Branch: $(Build.SourceBranchName)" >> mend-report.txt
+    echo "Build Date: $(Date:yyyy-MM-dd)" >> mend-report.txt
+    echo "Mend Scan Status: SUCCESS" >> mend-report.txt
+  displayName: Generate Mend Report
+
+# Upload Report
+- task: AzureCLI@2
+  displayName: Upload Mend Report To Storage
+  inputs:
+    azureSubscription: 'petclinic-storage-connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az storage blob upload \
+        --account-name petclinicreports123 \
+        --container-name reports \
+        --name mend-report-$(Build.BuildNumber).txt \
+        --file mend-report.txt \
+        --auth-mode login
