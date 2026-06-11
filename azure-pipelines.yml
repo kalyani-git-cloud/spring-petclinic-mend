@@ -32,6 +32,29 @@ steps:
   inputs:
     pollingTimeoutSec: '300'
 
+- script: |
+    echo "Project: Spring PetClinic" > build-report.txt
+    echo "Build Number: $(Build.BuildNumber)" >> build-report.txt
+    echo "Build ID: $(Build.BuildId)" >> build-report.txt
+    echo "Branch: $(Build.SourceBranchName)" >> build-report.txt
+    echo "Date: $(Build.QueuedDate)" >> build-report.txt
+    echo "Sonar Analysis: Success" >> build-report.txt
+  displayName: Generate Report
+
+- task: AzureCLI@2
+  displayName: Upload Report to Storage
+  inputs:
+    azureSubscription: 'petclinic-storage-connection'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az storage blob upload \
+        --account-name petclinicreports123 \
+        --container-name reports \
+        --name build-report-$(Build.BuildNumber).txt \
+        --file build-report.txt \
+        --auth-mode login
+
 - task: PublishBuildArtifacts@1
   displayName: Publish Artifact
   inputs:
